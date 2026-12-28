@@ -4,6 +4,7 @@ import { CLASSIC_STACK, LE_STACK } from '../data/stack';
 import { CLASSIC_FLOW, BLE_FLOW } from '../data/flows';
 import { TERMS } from '../data/terms';
 import { PACKETS } from '../data/packets';
+import { PAGES, pageIcon } from '../router';
 import { BluetoothGlyph, IconArrow, IconBolt } from './Icons';
 
 const HeroVisual: React.FC = () => (
@@ -75,7 +76,7 @@ const HeroVisual: React.FC = () => (
 );
 
 export const Hero: React.FC = () => {
-  const { t } = useApp();
+  const { t, goPage } = useApp();
   const stats = [
     { num: CLASSIC_STACK.length + LE_STACK.length, label: t('statLayers') },
     { num: CLASSIC_FLOW.steps.length + BLE_FLOW.steps.length, label: t('statSteps') },
@@ -83,7 +84,6 @@ export const Hero: React.FC = () => {
     { num: PACKETS.length, label: t('statPackets') },
   ];
 
-  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   return (
     <header className="hero">
@@ -96,11 +96,14 @@ export const Hero: React.FC = () => {
           </h1>
           <p className="hero-desc">{t('heroDesc')}</p>
           <div className="hero-actions">
-            <button type="button" className="btn primary" onClick={() => jump('stack')}>
+            <button type="button" className="btn primary" onClick={() => goPage('stack')}>
               {t('heroExplore')} <IconArrow />
             </button>
-            <button type="button" className="btn" onClick={() => jump('flow')}>
+            <button type="button" className="btn" onClick={() => goPage('flow')}>
               {t('heroFlow')}
+            </button>
+            <button type="button" className="btn" onClick={() => goPage('animations')}>
+              {t('secAnimations')}
             </button>
           </div>
         </div>
@@ -115,6 +118,35 @@ export const Hero: React.FC = () => {
         ))}
       </div>
     </header>
+  );
+};
+
+export const PageMap: React.FC = () => {
+  const { t, goPage } = useApp();
+  return (
+    <section className="section" id="page-map">
+      <div className="section-head">
+        <div className="kicker"><IconBolt size={12} /> {t('pageMap')}</div>
+        <h2 className="section-title">{t('pageMap')}</h2>
+        <p className="section-desc">{t('pageMapDesc')}</p>
+      </div>
+      <div className="page-map-grid">
+        {PAGES.filter((p) => p.id !== 'home').map((p, i) => {
+          const Icon = pageIcon(p.id);
+          return (
+            <button key={p.id} type="button" className="page-card" onClick={() => goPage(p.id)}>
+              <span className="page-card-top">
+                <span className="page-card-icon"><Icon /></span>
+                <span className="page-card-num">{String(i + 1).padStart(2, '0')}</span>
+              </span>
+              <span className="page-card-title">{t(p.label)}</span>
+              <span className="page-card-desc">{t(p.desc)}</span>
+              <span className="page-card-arrow"><IconArrow /></span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 };
 

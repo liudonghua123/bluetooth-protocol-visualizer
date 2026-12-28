@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../i18n';
-import type { UIKey } from '../i18n/locales';
 import type { NavPosition } from '../i18n';
+import { PAGES, pageIcon, type PageId } from '../router';
 import {
   BluetoothGlyph,
   IconAuto,
@@ -10,20 +10,7 @@ import {
   IconMenu,
   IconMoon,
   IconSun,
-  SECTION_ICONS,
 } from './Icons';
-
-const SECTIONS: { id: string; label: UIKey }[] = [
-  { id: 'overview', label: 'secOverview' },
-  { id: 'stack', label: 'secStack' },
-  { id: 'flow', label: 'secFlow' },
-  { id: 'spectrum', label: 'secSpectrum' },
-  { id: 'packet', label: 'secPacket' },
-  { id: 'gatt', label: 'secGatt' },
-  { id: 'calc', label: 'secCalc' },
-  { id: 'compare', label: 'secCompare' },
-  { id: 'glossary', label: 'secGlossary' },
-];
 
 export const Nav: React.FC = () => {
   const {
@@ -34,32 +21,18 @@ export const Nav: React.FC = () => {
     setTheme,
     navPosition,
     setNavPosition,
+    page,
+    goPage,
   } = useApp();
-  const [active, setActive] = useState('overview');
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-nav', navPosition);
   }, [navPosition]);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const offset = window.innerHeight * 0.28;
-      let current = SECTIONS[0].id;
-      for (const { id } of SECTIONS) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= offset) current = id;
-      }
-      setActive(current);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const go = (id: string) => {
+  const go = (id: PageId) => {
     setDrawerOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    goPage(id);
   };
 
   const controls = (
@@ -106,13 +79,13 @@ export const Nav: React.FC = () => {
 
   const links = (
     <nav className="nav-links" aria-label={t('navTitle')}>
-      {SECTIONS.map(({ id, label }, i) => {
-        const Icon = SECTION_ICONS[i];
+      {PAGES.map(({ id, label }) => {
+        const Icon = pageIcon(id);
         return (
           <button
             key={id}
             type="button"
-            className={`nav-link ${active === id ? 'active' : ''}`}
+            className={`nav-link ${page === id ? 'active' : ''}`}
             onClick={() => go(id)}
           >
             <Icon />
@@ -126,7 +99,7 @@ export const Nav: React.FC = () => {
   return (
     <>
       <aside className="sidebar">
-        <button type="button" className="brand" onClick={() => go('overview')} style={{ border: 0, background: 'transparent', textAlign: 'left', padding: 0 }}>
+        <button type="button" className="brand" onClick={() => go('home')} style={{ border: 0, background: 'transparent', textAlign: 'left', padding: 0 }}>
           <span className="brand-mark"><BluetoothGlyph size={23} /></span>
           <span>
             <span className="brand-name" style={{ display: 'block' }}>{t('brand')}</span>
@@ -139,7 +112,7 @@ export const Nav: React.FC = () => {
       </aside>
 
       <div className="mobile-bar">
-        <button type="button" className="brand" onClick={() => go('overview')} style={{ border: 0, background: 'transparent', textAlign: 'left', padding: 0 }}>
+        <button type="button" className="brand" onClick={() => go('home')} style={{ border: 0, background: 'transparent', textAlign: 'left', padding: 0 }}>
           <span className="brand-mark"><BluetoothGlyph size={20} /></span>
           <span className="brand-name" style={{ display: 'block' }}>{t('brand')}</span>
         </button>

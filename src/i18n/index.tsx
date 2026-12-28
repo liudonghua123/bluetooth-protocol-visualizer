@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import { UI, type Lang, type UIKey } from './locales';
 import type { Loc } from '../data/types';
+import { navigate, useRoute, type PageId } from '../router';
 
 export type Theme = 'system' | 'light' | 'dark';
 export type NavPosition = 'top' | 'left' | 'bottom';
@@ -22,6 +23,8 @@ interface AppContextValue {
   setNavPosition: (p: NavPosition) => void;
   t: (key: UIKey) => string;
   L: (loc: Loc) => string;
+  page: PageId;
+  goPage: (page: PageId) => void;
   selectedTerm: string | null;
   jumpToTerm: (id: string) => void;
   clearTerm: () => void;
@@ -61,7 +64,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ? window.matchMedia('(prefers-color-scheme: dark)').matches
       : false,
   );
-  const [selectedTerm, setSelectedTerm] = useState<string | null>(null);
+  const route = useRoute();
+  const selectedTerm = route.term;
 
   const resolvedTheme = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;
 
@@ -107,17 +111,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const t = useCallback((key: UIKey) => UI[lang][key], [lang]);
   const L = useCallback((loc: Loc) => loc[lang], [lang]);
 
-  const jumpToTerm = useCallback((id: string) => {
-    setSelectedTerm(id);
-    const el = document.getElementById(`term-${id}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-      document.getElementById('glossary')?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, []);
-
-  const clearTerm = useCallback(() => setSelectedTerm(null), []);
+  const goPage = useCallback((page: PageId) => navigate(page), []);
+  const jumpToTerm = useCallback((id: string) => navigate('glossary', id), []);
+  const clearTerm = useCallback(() => navigate('glossary'), []);
 
   const value = useMemo<AppContextValue>(
     () => ({
@@ -130,6 +126,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setNavPosition,
       t,
       L,
+      page: route.page,
+      goPage,
       selectedTerm,
       jumpToTerm,
       clearTerm,
@@ -144,6 +142,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setNavPosition,
       t,
       L,
+      route.page,
+      goPage,
       selectedTerm,
       jumpToTerm,
       clearTerm,

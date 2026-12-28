@@ -57,6 +57,21 @@ export type TermCategory =
   | 'classic'
   | 'measurement';
 
+export interface TermValue {
+  k: string;
+  v: Loc;
+}
+
+export interface TermDeep {
+  layer: Loc;
+  spec: string;
+  why: Loc;
+  mechanism: Loc[];
+  values: TermValue[];
+  pitfalls: Loc[];
+  analogy?: Loc;
+}
+
 export interface Term {
   id: string;
   abbr: string;

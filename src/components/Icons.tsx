@@ -195,10 +195,32 @@ export const IconExternal: React.FC<IconProps> = ({ size = 14, className }) => (
   </svg>
 );
 
+export const IconAnimation: React.FC<IconProps> = ({ size = 16, className }) => (
+  <svg {...base(size)} className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M10 8.5v7l6-3.5-6-3.5Z" />
+    <path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2" opacity="0.55" />
+  </svg>
+);
+
+export const IconShield: React.FC<IconProps> = ({ size = 16, className }) => (
+  <svg {...base(size)} className={className}>
+    <path d="M12 2.5 20 6v6c0 5-3.4 8.3-8 9.5-4.6-1.2-8-4.5-8-9.5V6l8-3.5Z" />
+    <path d="m9 12 2 2 4-4" />
+  </svg>
+);
+
+export const IconWave: React.FC<IconProps> = ({ size = 16, className }) => (
+  <svg {...base(size)} className={className}>
+    <path d="M2 12c2 0 2-7 4-7s2 14 4 14 2-14 4-14 2 7 4 7h4" />
+  </svg>
+);
+
 export const SECTION_ICONS = [
   IconOverview,
   IconStack,
   IconFlow,
+  IconAnimation,
   IconSpectrum,
   IconPacket,
   IconGatt,
